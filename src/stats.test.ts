@@ -65,3 +65,18 @@ describe('stats', () => {
     expect(players.get('a')!.pointsPlayed).toBe(3)
   })
 })
+
+describe('plus/minus', () => {
+  it('counts a defended throw as a minus but keeps Ds as a plus', () => {
+    const ev: MatchEvent[] = [
+      { t: 'line', players: line },
+      { t: 'pull', by: 'them', brick: false },
+      { t: 'pickup', player: 'a' },
+      { t: 'pass', thrower: 'a', result: 'defended' },
+      { t: 'opp', result: 'd', player: 'a' },
+    ]
+    const { players } = computeStats([{ matchId: 'm', label: 'x', events: ev }])
+    expect(players.get('a')!.defended).toBe(1)
+    expect(plusMinus(players.get('a')!)).toBe(0)
+  })
+})

@@ -148,7 +148,7 @@
     "exportPlayers": "Players CSV",
     "exportTeam": "Team CSV",
     "exportEvents": "All events CSV",
-    "legend": "Pts: points played. Ast: assists. HA: hockey assists. Cmp%: completions ÷ throws (drops are not counted against the thrower). TA: throwaways. Def: throws defended. +/-: goals + assists + Ds − throwaways − drops. Field: points scored minus conceded while on the line. Tap a column to sort.",
+    "legend": "Pts: points played. Ast: assists. HA: hockey assists. Cmp%: completions ÷ throws (drops are not counted against the thrower). TA: throwaways. Def: throws defended. +/-: goals + assists + Ds − throwaways − drops − throws defended. Field: points scored minus conceded while on the line. Tap a column to sort.",
     "col": {
       "pointsPlayed": "Pts",
       "oPoints": "O pts",

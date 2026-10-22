@@ -92,7 +92,7 @@ export const completionPct = (p: PlayerStats) => {
   return attempts > 0 ? p.completions / attempts : null
 }
 
-export const plusMinus = (p: PlayerStats) => p.goals + p.assists + p.ds - p.throwaways - p.drops
+export const plusMinus = (p: PlayerStats) => p.goals + p.assists + p.ds - p.throwaways - p.drops - p.defended
 
 export const holdRate = (t: TeamStats) => (t.oPoints ? t.holds / t.oPoints : null)
 export const breakRate = (t: TeamStats) => (t.dPoints ? t.breaks / t.dPoints : null)
