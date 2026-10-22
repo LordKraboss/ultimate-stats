@@ -1,15 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { db, exportBackup, importBackup } from '../db'
+import { db, exportBackup, type Backup } from '../db'
 import { saveFile } from '../export'
+import { parseBackup } from '../transfer'
 import { Screen } from '../ui'
+import ImportPreview from './Import'
 
 export default function Home() {
   const { t } = useTranslation()
   const tournaments = useLiveQuery(() => db.tournaments.orderBy('createdAt').reverse().toArray(), [])
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [pending, setPending] = useState<Backup | null>(null)
 
   const backup = async () => {
     const data = await exportBackup()
@@ -18,12 +21,14 @@ export default function Home() {
 
   const restore = async (file: File) => {
     try {
-      await importBackup(JSON.parse(await file.text()))
-      setMsg(t('home.restored'))
+      setPending(parseBackup(await file.text()))
+      setMsg(null)
     } catch {
       setMsg(t('home.restoreFailed'))
     }
   }
+
+  if (pending) return <ImportPreview data={pending} onDone={() => setPending(null)} />
 
   return (
     <Screen title={t('app.name')}>

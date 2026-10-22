@@ -534,3 +534,26 @@ tr.total td {
   font-weight: 700;
   border-top: 2px solid var(--border);
 }
+
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.map-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.map-row > span {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

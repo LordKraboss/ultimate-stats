@@ -22,3 +22,11 @@ All data stays on the device (IndexedDB). Export CSV stats and JSON backups from
 
 Host `dist/` on any static host (for example GitHub Pages), open the link once,
 then "Add to Home Screen". After that the app works without network.
+
+## Sharing matches
+
+On the Stats screen, pick matches or tournaments and tap "Selected matches (JSON)".
+The file holds those matches, their tournament and the players involved.
+"Import data" on the home screen merges such a file (or a full backup) into the local data:
+players and tournaments are matched by id, then by name, and nothing local is erased.
+A match imported again replaces the previous copy of that match.

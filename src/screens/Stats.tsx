@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { db, matchEvents, type Match, type Player } from '../db'
 import type { MatchEvent } from '../engine'
 import { saveFile, slug, toCsv } from '../export'
+import { exportMatches } from '../transfer'
 import { breakRate, completionPct, computeStats, holdRate, plusMinus, type PlayerStats, type TeamStats } from '../stats'
 import { Screen, pct, playerLabel } from '../ui'
 
@@ -132,6 +133,9 @@ export default function Stats({ query }: { query: URLSearchParams }) {
       'text/csv;charset=utf-8',
     )
 
+  const exportJson = async () =>
+    saveFile(`${scopeName}.json`, JSON.stringify(await exportMatches(activeM.map((m) => m.id))), 'application/json')
+
   return (
     <Screen title={t('stats.title')} back={query.get('m') ? `#/m/${query.get('m')}` : query.get('t') ? `#/t/${query.get('t')}` : '#/'}>
       <div className="field">
@@ -247,7 +251,11 @@ export default function Stats({ query }: { query: URLSearchParams }) {
         <button className="btn grow" onClick={exportEvents} disabled={!data?.length}>
           {t('stats.exportEvents')}
         </button>
+        <button className="btn grow" onClick={exportJson} disabled={!activeM.length}>
+          {t('stats.exportJson')}
+        </button>
       </div>
+      <p className="muted small">{t('stats.exportJsonHelp')}</p>
     </Screen>
   )
 }

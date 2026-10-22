@@ -109,16 +109,3 @@ export async function exportBackup(): Promise<Backup> {
     events: (await db.events.toArray()).map(({ id: _id, ...rest }) => rest),
   }
 }
-
-/** Merges a backup into the local data. Existing items with the same id are replaced. */
-export async function importBackup(data: Backup) {
-  if (data?.app !== 'ultimate-stats') throw new Error('not-a-backup')
-  await db.transaction('rw', [db.players, db.tournaments, db.matches, db.events], async () => {
-    await db.players.bulkPut(data.players)
-    await db.tournaments.bulkPut(data.tournaments)
-    await db.matches.bulkPut(data.matches)
-    const matchIds = data.matches.map((m) => m.id)
-    await db.events.where('matchId').anyOf(matchIds).delete()
-    await db.events.bulkAdd(data.events.map(({ id: _id, ...rest }) => rest))
-  })
-}

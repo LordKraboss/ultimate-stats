@@ -1,7 +1,20 @@
 {
-  "app": { "name": "Ultimate Stats" },
-  "common": { "back": "Back", "add": "Add", "save": "Save", "edit": "Edit", "cancel": "Cancel" },
-  "surface": { "outdoor": "Outdoor", "indoor": "Indoor", "beach": "Beach" },
+  "app": {
+    "name": "Ultimate Stats"
+  },
+  "common": {
+    "back": "Back",
+    "add": "Add",
+    "save": "Save",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "ok": "OK"
+  },
+  "surface": {
+    "outdoor": "Outdoor",
+    "indoor": "Indoor",
+    "beach": "Beach"
+  },
   "home": {
     "newTournament": "New tournament",
     "players": "Players",
@@ -9,11 +22,10 @@
     "empty": "No tournament yet. Add your players, then create a tournament.",
     "allStats": "Stats across tournaments",
     "backup": "Backup",
-    "backupHelp": "Your data only lives on this device. Export a backup now and then, and import it to restore or move to another device.",
+    "backupHelp": "Your data only lives on this device. Export a full backup now and then. Import adds a backup or a shared file to your data: nothing you already have is erased.",
     "exportBackup": "Export backup",
-    "importBackup": "Import backup",
-    "restored": "Backup imported.",
-    "restoreFailed": "This file is not a valid backup."
+    "importBackup": "Import data",
+    "restoreFailed": "This file is not an Ultimate Stats export."
   },
   "players": {
     "title": "Players",
@@ -86,8 +98,18 @@
     "undo": "Undo",
     "log": "Last actions"
   },
-  "pass": { "point": "Point", "drop": "Drop", "throwaway": "Throw away", "defended": "Defended" },
-  "opp": { "throwaway": "Throw away", "drop": "Drop", "point": "Their point", "callahan": "Callahan" },
+  "pass": {
+    "point": "Point",
+    "drop": "Drop",
+    "throwaway": "Throw away",
+    "defended": "Defended"
+  },
+  "opp": {
+    "throwaway": "Throw away",
+    "drop": "Drop",
+    "point": "Their point",
+    "callahan": "Callahan"
+  },
   "log": {
     "line": "Line: {{names}}",
     "half": "Half time",
@@ -160,6 +182,22 @@
       "bricksUs": "Our bricks",
       "pullsThem": "Their pulls",
       "bricksThem": "Their bricks"
-    }
+    },
+    "exportJson": "Selected matches (JSON)",
+    "exportJsonHelp": "The JSON file holds the selected matches with their tournament and players. Someone else can import it into their app without losing their own data."
+  },
+  "import": {
+    "title": "Import data",
+    "help": "Check how the imported data fits with yours, then import. Nothing you already have is erased.",
+    "matches": "Matches ({{n}})",
+    "replaces": "already here: will be replaced by this version",
+    "tournaments": "Tournaments",
+    "createTournament": "Create as a new tournament",
+    "addTo": "Add to {{name}}",
+    "players": "Players",
+    "playersHelp": "Players with the same name are matched to yours automatically. Change it if it's someone else.",
+    "newPlayer": "Add as a new player",
+    "confirm": "Import",
+    "done": "Import finished. New matches: {{matchesAdded}}. Updated matches: {{matchesReplaced}}. New tournaments: {{tournamentsAdded}}. New players: {{playersAdded}}."
   }
 }
