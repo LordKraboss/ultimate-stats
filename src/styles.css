@@ -1,0 +1,536 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #15191e;
+  --muted: #5f6b7a;
+  --border: #d9dee5;
+  --primary: #1f6feb;
+  --primary-text: #ffffff;
+  --on: #e3edff;
+  --good: #1a7f37;
+  --warn: #b35900;
+  --bad: #cf222e;
+  --radius: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216;
+    --surface: #181c22;
+    --text: #e8ecf1;
+    --muted: #9aa5b4;
+    --border: #2c333d;
+    --primary: #3b82f6;
+    --on: #1d3557;
+    --good: #3fb950;
+    --warn: #e3963e;
+    --bad: #f85149;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.screen {
+  max-width: 760px;
+  margin: 0 auto;
+  min-height: 100dvh;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.bar h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+}
+
+main {
+  padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 12px 0 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.ok {
+  color: var(--good);
+}
+
+.note {
+  background: var(--on);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.num-input {
+  width: 64px;
+  flex: none;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1;
+}
+
+.vs {
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.btn.good {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.btn.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.btn.bad,
+.btn.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn.small {
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.btn.big {
+  min-height: 64px;
+  font-size: 18px;
+  flex: 1;
+}
+
+.btn.block {
+  width: 100%;
+}
+
+.linkish {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--primary);
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.seg,
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg button,
+.chips button {
+  font: inherit;
+  color: inherit;
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.chips button {
+  flex: none;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.seg button.on,
+.chips button.on {
+  background: var(--on);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list li > a,
+.list .link-row,
+.list .pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.list li > a .muted,
+.list .link-row .muted {
+  width: 100%;
+  font-size: 14px;
+}
+
+.list .link-row {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.list .link-row .muted {
+  width: auto;
+}
+
+.score-chip {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Player buttons: big targets for one-thumb use during play. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.player {
+  font: inherit;
+  color: inherit;
+  min-height: 60px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player .num {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.player .name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.player.on {
+  background: var(--on);
+  border: 2px solid var(--primary);
+}
+
+.player:disabled {
+  opacity: 0.35;
+}
+
+.player:active:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.big-row,
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scoreboard > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.scoreboard > div:first-child {
+  justify-content: flex-end;
+}
+
+.scoreboard .team {
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoreboard .score {
+  font-size: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard .dash {
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.status {
+  text-align: center;
+  font-size: 14px;
+  min-height: 1.4em;
+}
+
+.disc {
+  font-size: 18px;
+  padding: 10px 12px;
+  background: var(--on);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.menu .btn {
+  flex: 1 1 140px;
+}
+
+.undo-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.log {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.log summary {
+  cursor: pointer;
+}
+
+.log ol {
+  margin: 6px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.log li {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.log li:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+thead th.sorted {
+  color: var(--primary);
+}
+
+th.sticky {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: var(--surface);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+tbody th.sticky {
+  font-weight: 600;
+}
+
+tr.total th,
+tr.total td {
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}
