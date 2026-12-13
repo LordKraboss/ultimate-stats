@@ -53,6 +53,10 @@ a {
   min-height: 100dvh;
 }
 
+.screen.wide {
+  max-width: none;
+}
+
 .bar {
   position: sticky;
   top: 0;

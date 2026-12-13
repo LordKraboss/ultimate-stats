@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Player } from './db'
 
-export function Screen({ title, back, actions, children }: { title: ReactNode; back?: string; actions?: ReactNode; children: ReactNode }) {
+export function Screen({ title, back, actions, wide, children }: { title: ReactNode; back?: string; actions?: ReactNode; wide?: boolean; children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div className="screen">
+    <div className={wide ? 'screen wide' : 'screen'}>
       <header className="bar">
         {back != null ? (
           <a className="icon-btn" href={back} aria-label={t('common.back')}>
