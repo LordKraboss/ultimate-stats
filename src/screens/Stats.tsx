@@ -137,7 +137,7 @@ export default function Stats({ query }: { query: URLSearchParams }) {
     saveFile(`${scopeName}.json`, JSON.stringify(await exportMatches(activeM.map((m) => m.id))), 'application/json')
 
   return (
-    <Screen title={t('stats.title')} back={query.get('m') ? `#/m/${query.get('m')}` : query.get('t') ? `#/t/${query.get('t')}` : '#/'}>
+    <Screen wide title={t('stats.title')} back={query.get('m') ? `#/m/${query.get('m')}` : query.get('t') ? `#/t/${query.get('t')}` : '#/'}>
       <div className="field">
         <span>{t('stats.tournaments')}</span>
         <div className="chips">
