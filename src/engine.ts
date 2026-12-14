@@ -14,6 +14,8 @@ export type MatchEvent =
   | { t: 'pass'; thrower: string; result: PassResult; receiver?: string }
   /** Outcome of an opponent possession. player = our defender for d/callahan. */
   | { t: 'opp'; result: OppResult; player?: string }
+  /** One completed opponent pass (optional, for counting their passes). */
+  | { t: 'oppPass' }
   | { t: 'half' }
 
 export type Phase = 'line' | 'pull' | 'pickup' | 'offense' | 'defense'

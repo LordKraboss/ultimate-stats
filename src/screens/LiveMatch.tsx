@@ -150,6 +150,11 @@ export default function LiveMatch({ id }: { id: string }) {
         <div className="disc">
           <strong>{t('live.opponentHasDisc', { team: match.opponent })}</strong>
         </div>
+        {!mode && (
+          <button className="btn block big" onClick={() => add({ t: 'oppPass' })}>
+            {t('live.theirPass', { count: theirPasses(events ?? []) })}
+          </button>
+        )}
         <h2>{mode === 'callahan' ? t('live.whoCallahan') : t('live.whoD')}</h2>
         <PlayerGrid
           players={line}
@@ -305,6 +310,13 @@ function LinePicker({
   )
 }
 
+/** Opponent passes logged since they got the disc. */
+function theirPasses(events: MatchEvent[]) {
+  let n = 0
+  for (let i = events.length - 1; i >= 0 && (events[i].t === 'oppPass' || events[i].t === 'line'); i--) if (events[i].t === 'oppPass') n++
+  return n
+}
+
 function EventLog({ events, name }: { events: MatchEvent[]; name: (id?: string | null) => string }) {
   const { t } = useTranslation()
   const describe = (e: MatchEvent): string => {
@@ -323,6 +335,8 @@ function EventLog({ events, name }: { events: MatchEvent[]; name: (id?: string |
         return t(`log.pass.${e.result}`, { from: name(e.thrower), to: name(e.receiver) })
       case 'opp':
         return t(`log.opp.${e.result}`, { name: name(e.player) })
+      case 'oppPass':
+        return t('log.oppPass')
     }
   }
   const recent = events.slice(-12).reverse()

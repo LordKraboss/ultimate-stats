@@ -29,6 +29,8 @@ export interface PointInfo {
   passes: number
   /** Our possessions in the point (pickups). */
   possessions: number
+  /** Opponent passes logged in the point (only if tracked). */
+  oppPasses: number
   /** The point's events, for the detail view. */
   events: MatchEvent[]
 }
@@ -55,6 +57,9 @@ export interface GameSummary {
   punished: number
   ds: number
   oppErrors: number
+  /** Opponent passes, and the points of the games where they were tracked. */
+  oppPasses: number
+  oppPassPoints: number
 }
 
 const isTurnover = (e: MatchEvent) =>
@@ -84,6 +89,8 @@ export function analyzeGame(g: GameInput): GameSummary {
     punished: 0,
     ds: 0,
     oppErrors: 0,
+    oppPasses: 0,
+    oppPassPoints: 0,
   }
   for (const pt of s.points) {
     const won = pt.scoredBy === 'us'
@@ -119,10 +126,11 @@ export function analyzeGame(g: GameInput): GameSummary {
           if (e.result === 'throwaway') out.throwaways++
           else if (e.result === 'defended') out.defended++
           else out.drops++
-          const next = evs[i + 1]
+          const next = evs.slice(i + 1).find((x) => x.t !== 'oppPass')
           if (next?.t === 'opp' && next.result === 'point') out.punished++
         }
-      } else if (e.t === 'opp') {
+      } else if (e.t === 'oppPass') out.oppPasses++
+      else if (e.t === 'opp') {
         if (e.result === 'd' || e.result === 'callahan') out.ds++
         else if (e.result === 'throwaway' || e.result === 'drop') out.oppErrors++
       }
@@ -141,9 +149,11 @@ export function analyzeGame(g: GameInput): GameSummary {
       players: pt.players,
       passes: evs.filter((e) => e.t === 'pass').length,
       possessions: evs.filter((e) => e.t === 'pickup').length,
+      oppPasses: evs.filter((e) => e.t === 'oppPass').length,
       events: evs,
     })
   }
+  if (out.oppPasses) out.oppPassPoints = out.points.length
   return out
 }
 

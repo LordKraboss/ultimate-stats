@@ -300,6 +300,9 @@ function eventRows(match: Match, events: MatchEvent[], name: (id?: string) => st
         if (e.result === 'point') inPoint = false
         row = [...base, e.result, 'us', name(e.thrower), name(e.receiver), '', '']
         break
+      case 'oppPass':
+        row = [...base, 'completed', 'them', '', '', '', '']
+        break
       case 'opp':
         if (e.result === 'point' || e.result === 'callahan') inPoint = false
         row = [...base, e.result, 'them', name(e.player), '', '', '']

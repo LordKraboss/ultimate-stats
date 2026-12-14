@@ -75,6 +75,7 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
                   them: p.scoreThem,
                   count: p.passes,
                 })
+                + (p.oppPasses ? t('report.theirTip', { count: p.oppPasses }) : '')
                 const isOpen = open?.game === g.id && open.n === p.n
                 return (
                   <button
@@ -106,7 +107,7 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
           <thead>
             <tr>
               <th className="sticky">{t('report.col.opponent')}</th>
-              {['score', 'holds', 'holdPct', 'breaks', 'breakPct', 'sofp', 'completion', 'passesPerPoint', 'turnovers', 'throwaways', 'defended', 'drops', 'punished', 'ds', 'oppErrors'].map((k) => (
+              {['score', 'holds', 'holdPct', 'breaks', 'breakPct', 'sofp', 'completion', 'passesPerPoint', 'oppPassesPerPoint', 'turnovers', 'throwaways', 'defended', 'drops', 'punished', 'ds', 'oppErrors'].map((k) => (
                 <th key={k}>{t(`report.col.${k}`)}</th>
               ))}
             </tr>
@@ -159,6 +160,7 @@ function PointDetail({ p, nameOf }: { p: PointInfo; nameOf: (id: string) => stri
   const { t } = useTranslation()
   const lines: string[] = []
   let cur: string[] = []
+  let opp = 0
   const flush = (end?: string) => {
     if (cur.length || end) lines.push(cur.join(' → ') + (end ?? ''))
     cur = []
@@ -176,7 +178,11 @@ function PointDetail({ p, nameOf }: { p: PointInfo; nameOf: (id: string) => stri
         cur.push(nameOf(e.receiver ?? '?'))
         flush(`: ${t('pass.drop').toLowerCase()}`)
       } else flush(`: ${t(`pass.${e.result}`).toLowerCase()}`)
-    } else if (e.t === 'opp') lines.push(t(`log.opp.${e.result}`, { name: e.player ? nameOf(e.player) : '?' }))
+    } else if (e.t === 'oppPass') opp++
+    else if (e.t === 'opp') {
+      lines.push((opp ? t('report.detail.theirPasses', { count: opp }) + ' → ' : '') + t(`log.opp.${e.result}`, { name: e.player ? nameOf(e.player) : '?' }))
+      opp = 0
+    }
   }
   flush()
   return (
@@ -191,6 +197,7 @@ function PointDetail({ p, nameOf }: { p: PointInfo; nameOf: (id: string) => stri
         })}
       </strong>
       <span className="muted">{t('report.detail.passes', { count: p.passes, possessions: p.possessions })}</span>
+      {p.oppPasses > 0 && <span className="muted">{t('report.detail.theirTotal', { count: p.oppPasses })}</span>}
       <ol>
         {lines.map((l, i) => (
           <li key={i}>{l}</li>
@@ -214,6 +221,7 @@ function GameRow({ g, total, label }: { g: GameSummary; total: boolean; label: s
       <td>{xy(g.scoredFirstPossession, g.dPoints)}</td>
       <td>{pct1(ratio(g.completions, g.passes))}</td>
       <td>{g.points.length ? (g.passes / g.points.length).toFixed(1) : '—'}</td>
+      <td>{g.oppPassPoints ? (g.oppPasses / g.oppPassPoints).toFixed(1) : '—'}</td>
       <td>{g.turnovers}</td>
       <td>{g.throwaways}</td>
       <td>{g.defended}</td>
