@@ -561,3 +561,225 @@ select {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* Match report */
+.report h2 {
+  margin-top: 24px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tile-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tile strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-game h3 {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  margin: 12px 0 6px;
+}
+
+.tl-game .score-chip {
+  margin-left: 0;
+}
+
+.tl-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tl-pt {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid var(--primary);
+  border-radius: 5px;
+  color: var(--primary);
+  cursor: default;
+}
+
+.tl-pt.won {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+/* Tooltip shown on hover, keyboard focus and tap (tap focuses the element). */
+.tip {
+  position: relative;
+}
+
+.tip:hover::after,
+.tip:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  z-index: 20;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.game-selector {
+  position: sticky;
+  top: calc(52px + env(safe-area-inset-top));
+  z-index: 10;
+  margin: 24px 0 0;
+  padding: 10px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diverging {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dv-head,
+.dv-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(80px, 130px) 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.dv-head span:first-child {
+  text-align: right;
+}
+
+.dv-row {
+  min-height: 26px;
+  border-radius: 4px;
+  outline-offset: 1px;
+}
+
+.dv-row:hover,
+.dv-row:focus {
+  background: var(--on);
+}
+
+.dv-left,
+.dv-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.dv-left {
+  justify-content: flex-end;
+}
+
+.dv-name {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-bar {
+  height: 16px;
+  min-width: 0;
+  flex: none;
+  max-width: calc(100% - 28px);
+}
+
+.dv-bar.create {
+  background: var(--primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.dv-bar.lose {
+  background: var(--warn);
+  border-radius: 4px 0 0 4px;
+}
+
+.dv-val {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  min-width: 18px;
+}
+
+.dv-left .dv-val {
+  text-align: right;
+}
+
+td.pos {
+  color: var(--good);
+  font-weight: 600;
+}
+
+td.neg {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+th.group {
+  text-align: center;
+  border-left: 1px solid var(--border);
+}
+
+.group-start {
+  border-left: 1px solid var(--border);
+}
+
+.defs {
+  margin-top: 24px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.defs summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.defs li {
+  margin: 6px 0;
+}
