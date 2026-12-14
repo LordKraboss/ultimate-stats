@@ -25,6 +25,14 @@ export interface PointInfo {
   scoreUs: number
   scoreThem: number
   players: string[]
+  /** Our passes in the point (all results). */
+  passes: number
+  /** Our possessions in the point (pickups). */
+  possessions: number
+  /** Opponent passes logged in the point (only if tracked). */
+  oppPasses: number
+  /** The point's events, for the detail view. */
+  events: MatchEvent[]
 }
 
 export interface GameSummary {
@@ -49,6 +57,9 @@ export interface GameSummary {
   punished: number
   ds: number
   oppErrors: number
+  /** Opponent passes, and the points of the games where they were tracked. */
+  oppPasses: number
+  oppPassPoints: number
 }
 
 const isTurnover = (e: MatchEvent) =>
@@ -78,6 +89,8 @@ export function analyzeGame(g: GameInput): GameSummary {
     punished: 0,
     ds: 0,
     oppErrors: 0,
+    oppPasses: 0,
+    oppPassPoints: 0,
   }
   for (const pt of s.points) {
     const won = pt.scoredBy === 'us'
@@ -113,10 +126,11 @@ export function analyzeGame(g: GameInput): GameSummary {
           if (e.result === 'throwaway') out.throwaways++
           else if (e.result === 'defended') out.defended++
           else out.drops++
-          const next = evs[i + 1]
+          const next = evs.slice(i + 1).find((x) => x.t !== 'oppPass')
           if (next?.t === 'opp' && next.result === 'point') out.punished++
         }
-      } else if (e.t === 'opp') {
+      } else if (e.t === 'oppPass') out.oppPasses++
+      else if (e.t === 'opp') {
         if (e.result === 'd' || e.result === 'callahan') out.ds++
         else if (e.result === 'throwaway' || e.result === 'drop') out.oppErrors++
       }
@@ -133,8 +147,13 @@ export function analyzeGame(g: GameInput): GameSummary {
       scoreUs: out.scoreUs,
       scoreThem: out.scoreThem,
       players: pt.players,
+      passes: evs.filter((e) => e.t === 'pass').length,
+      possessions: evs.filter((e) => e.t === 'pickup').length,
+      oppPasses: evs.filter((e) => e.t === 'oppPass').length,
+      events: evs,
     })
   }
+  if (out.oppPasses) out.oppPassPoints = out.points.length
   return out
 }
 
@@ -160,6 +179,7 @@ export interface PlayerReport {
   breaks: number
   goals: number
   assists: number
+  hockeyAssists: number
   throws: number
   completions: number
   throwTurnovers: number
@@ -183,6 +203,7 @@ const emptyPlayer = (playerId: string): PlayerReport => ({
   breaks: 0,
   goals: 0,
   assists: 0,
+  hockeyAssists: 0,
   throws: 0,
   completions: 0,
   throwTurnovers: 0,
@@ -277,7 +298,10 @@ export function selectionReport(inputs: GameInput[], games: GameSummary[]) {
   }
 
   for (const g of inputs) {
+    // Throwers of the completed passes in the current possession, for hockey assists.
+    let chain: string[] = []
     for (const e of g.events) {
+      if (e.t === 'pickup' || e.t === 'opp' || e.t === 'pull') chain = []
       if (e.t === 'pull' && e.by === 'us') {
         const p = P(e.puller)
         if (p) {
@@ -300,11 +324,17 @@ export function selectionReport(inputs: GameInput[], games: GameSummary[]) {
             thrower.assists++
             const r = P(e.receiver)
             if (r) r.goals++
-          }
-        } else if (e.result === 'drop') {
-          const r = P(e.receiver)
-          if (r) r.drops++
-        } else thrower.throwTurnovers++
+            const h = P(chain.at(-1))
+            if (h) h.hockeyAssists++
+            chain = []
+          } else chain.push(e.thrower)
+        } else {
+          chain = []
+          if (e.result === 'drop') {
+            const r = P(e.receiver)
+            if (r) r.drops++
+          } else thrower.throwTurnovers++
+        }
       } else if (e.t === 'opp' && (e.result === 'd' || e.result === 'callahan')) {
         const p = P(e.player)
         if (p) {

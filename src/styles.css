@@ -783,3 +783,38 @@ th.group {
 .defs li {
   margin: 6px 0;
 }
+
+button.tl-pt {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button.tl-pt.won {
+  background: var(--primary);
+}
+
+.tl-pt.open {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.tl-detail {
+  margin-top: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tl-detail ol {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}

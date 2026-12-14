@@ -14,12 +14,15 @@ const g1: MatchEvent[] = [
   // P2 D, they score straight away (first possession)
   { t: 'line', players: L2 },
   { t: 'pull', by: 'us', puller: 'f', brick: true },
+  { t: 'oppPass' },
+  { t: 'oppPass' },
   { t: 'opp', result: 'point' },
   // P3 O, b throws away, they score: punished; lost O point
   { t: 'line', players: L },
   { t: 'pull', by: 'them', brick: false },
   { t: 'pickup', player: 'b' },
   { t: 'pass', thrower: 'b', result: 'throwaway' },
+  { t: 'oppPass' },
   { t: 'opp', result: 'point' },
   // P4 D, they throw away, a drops, D by f, we break
   { t: 'line', players: L2 },
@@ -46,6 +49,9 @@ describe('analyzeGame', () => {
     ])
     expect(g.points.map((p) => `${p.scoreUs}-${p.scoreThem}`)).toEqual(['1-0', '1-1', '1-2', '2-2'])
     expect(g.points[1].brick).toBe(true)
+    expect(g.points.map((p) => p.oppPasses)).toEqual([0, 2, 1, 0])
+    expect([g.oppPasses, g.oppPassPoints]).toEqual([3, 4])
+    expect(g.points.map((p) => [p.passes, p.possessions])).toEqual([[2, 1], [0, 0], [1, 1], [3, 3]])
   })
   it('counts team numbers', () => {
     expect([g.holds, g.oPoints, g.breaks, g.dPoints]).toEqual([1, 2, 1, 2])
@@ -66,6 +72,8 @@ describe('selectionReport', () => {
     expect([p('a').pointsPlayed, p('a').plusMinus]).toEqual([4, 0])
     expect([p('a').throws, p('a').completions, p('a').throwTurnovers, p('a').goals]).toEqual([3, 1, 1, 1])
     expect([p('b').drops, p('b').assists, p('b').throwTurnovers]).toEqual([1, 1, 1])
+    expect(p('a').hockeyAssists).toBe(1)
+    expect(p('g').hockeyAssists).toBe(0)
     expect([p('f').ds, p('f').pulls, p('f').bricks]).toEqual([1, 2, 1])
   })
   it('computes expected +/- from the selection hold and break rates', () => {

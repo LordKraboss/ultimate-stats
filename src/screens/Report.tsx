@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { analyzeGame, ratio, selectionReport, sumGames, type GameInput, type GameSummary } from '../analysis'
+import { analyzeGame, ratio, selectionReport, sumGames, type GameInput, type GameSummary, type PointInfo } from '../analysis'
 import { pct } from '../ui'
 
 const pct1 = (v: number | null) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`)
@@ -13,6 +13,7 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
   const games = useMemo(() => inputs.map(analyzeGame), [inputs])
   const total = useMemo(() => sumGames(games), [games])
   const [sel, setSel] = useState<string[] | null>(null) // null = All
+  const [open, setOpen] = useState<{ game: string; n: number } | null>(null)
 
   const selected = sel ?? games.map((g) => g.id)
   const selGames = games.filter((g) => selected.includes(g.id))
@@ -72,14 +73,28 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
                   result: p.won ? t('report.won') : p.lost ? t('report.lost') : t('report.unfinished'),
                   us: p.scoreUs,
                   them: p.scoreThem,
+                  count: p.passes,
                 })
+                + (p.oppPasses ? t('report.theirTip', { count: p.oppPasses }) : '')
+                const isOpen = open?.game === g.id && open.n === p.n
                 return (
-                  <span key={p.n} className={'tl-pt tip' + (p.won ? ' won' : '')} tabIndex={0} data-tip={tip} aria-label={tip}>
+                  <button
+                    key={p.n}
+                    className={'tl-pt tip' + (p.won ? ' won' : '') + (isOpen ? ' open' : '')}
+                    data-tip={tip}
+                    aria-label={tip}
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : { game: g.id, n: p.n })}
+                  >
                     {p.offense === false ? 'D' : p.offense === true ? 'O' : '?'}
-                  </span>
+                  </button>
                 )
               })}
             </div>
+            {open?.game === g.id && (() => {
+              const p = g.points.find((x) => x.n === open.n)
+              return p ? <PointDetail p={p} nameOf={nameOf} /> : null
+            })()}
           </div>
         ))}
         <p className="muted small">{t('report.timelineLegend')}</p>
@@ -92,7 +107,7 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
           <thead>
             <tr>
               <th className="sticky">{t('report.col.opponent')}</th>
-              {['score', 'holds', 'holdPct', 'breaks', 'breakPct', 'sofp', 'completion', 'turnovers', 'throwaways', 'defended', 'drops', 'punished', 'ds', 'oppErrors'].map((k) => (
+              {['score', 'holds', 'holdPct', 'breaks', 'breakPct', 'sofp', 'completion', 'passesPerPoint', 'oppPassesPerPoint', 'turnovers', 'throwaways', 'defended', 'drops', 'punished', 'ds', 'oppErrors'].map((k) => (
                 <th key={k}>{t(`report.col.${k}`)}</th>
               ))}
             </tr>
@@ -140,6 +155,58 @@ export default function Report({ games: inputs, nameOf }: { games: GameInput[]; 
   )
 }
 
+/** What happened in one point: our passes chained by possession, and the opponent's possessions. */
+function PointDetail({ p, nameOf }: { p: PointInfo; nameOf: (id: string) => string }) {
+  const { t } = useTranslation()
+  const lines: string[] = []
+  let cur: string[] = []
+  let opp = 0
+  const flush = (end?: string) => {
+    if (cur.length || end) lines.push(cur.join(' → ') + (end ?? ''))
+    cur = []
+  }
+  for (const e of p.events) {
+    if (e.t === 'pull') lines.push(e.by === 'us' ? t('report.detail.pullUs', { name: e.puller ? nameOf(e.puller) : '?' }) + (e.brick ? ` (${t('live.brick')})` : '') : t('report.detail.pullThem') + (e.brick ? ` (${t('live.brick')})` : ''))
+    else if (e.t === 'pickup') cur = [nameOf(e.player)]
+    else if (e.t === 'pass') {
+      if (!cur.length) cur = [nameOf(e.thrower)]
+      if (e.result === 'completed' && e.receiver) cur.push(nameOf(e.receiver))
+      else if (e.result === 'point') {
+        cur.push(nameOf(e.receiver ?? '?'))
+        flush(`: ${t('report.detail.goal')}`)
+      } else if (e.result === 'drop') {
+        cur.push(nameOf(e.receiver ?? '?'))
+        flush(`: ${t('pass.drop').toLowerCase()}`)
+      } else flush(`: ${t(`pass.${e.result}`).toLowerCase()}`)
+    } else if (e.t === 'oppPass') opp++
+    else if (e.t === 'opp') {
+      lines.push((opp ? t('report.detail.theirPasses', { count: opp }) + ' → ' : '') + t(`log.opp.${e.result}`, { name: e.player ? nameOf(e.player) : '?' }))
+      opp = 0
+    }
+  }
+  flush()
+  return (
+    <div className="tl-detail">
+      <strong>
+        {t('report.detail.title', {
+          n: p.n,
+          side: p.offense === false ? t('report.defense') : p.offense === true ? t('report.offense') : '?',
+          result: p.won ? t('report.won') : p.lost ? t('report.lost') : t('report.unfinished'),
+          us: p.scoreUs,
+          them: p.scoreThem,
+        })}
+      </strong>
+      <span className="muted">{t('report.detail.passes', { count: p.passes, possessions: p.possessions })}</span>
+      {p.oppPasses > 0 && <span className="muted">{t('report.detail.theirTotal', { count: p.oppPasses })}</span>}
+      <ol>
+        {lines.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function GameRow({ g, total, label }: { g: GameSummary; total: boolean; label: string }) {
   return (
     <tr className={total ? 'total' : ''}>
@@ -153,6 +220,8 @@ function GameRow({ g, total, label }: { g: GameSummary; total: boolean; label: s
       <td>{pct(ratio(g.breaks, g.dPoints))}</td>
       <td>{xy(g.scoredFirstPossession, g.dPoints)}</td>
       <td>{pct1(ratio(g.completions, g.passes))}</td>
+      <td>{g.points.length ? (g.passes / g.points.length).toFixed(1) : '—'}</td>
+      <td>{g.oppPassPoints ? (g.oppPasses / g.oppPassPoints).toFixed(1) : '—'}</td>
       <td>{g.turnovers}</td>
       <td>{g.throwaways}</td>
       <td>{g.defended}</td>
@@ -222,7 +291,7 @@ function SelectionSections({
           <thead>
             <tr>
               <th className="sticky">{t('stats.player')}</th>
-              {['pointsPlayed', 'plusMinus', 'expected', 'diff', 'holds', 'breaks', 'goals', 'assists', 'throws', 'completion', 'throwTurnovers', 'drops', 'ds', 'pulls', 'bricks'].map((k) => (
+              {['pointsPlayed', 'plusMinus', 'expected', 'diff', 'holds', 'breaks', 'goals', 'assists', 'hockeyAssists', 'throws', 'completion', 'throwTurnovers', 'drops', 'ds', 'pulls', 'bricks'].map((k) => (
                 <th key={k}>{t(`report.col.${k}`)}</th>
               ))}
             </tr>
@@ -239,6 +308,7 @@ function SelectionSections({
                 <td>{xy(p.breaks, p.dPoints)}</td>
                 <td>{p.goals}</td>
                 <td>{p.assists}</td>
+                <td>{p.hockeyAssists}</td>
                 <td>{p.throws}</td>
                 <td>{pct1(ratio(p.completions, p.throws))}</td>
                 <td>{p.throwTurnovers}</td>
