@@ -7,6 +7,7 @@ import { saveFile, slug, toCsv } from '../export'
 import { exportMatches } from '../transfer'
 import { breakRate, completionPct, computeStats, holdRate, plusMinus, type PlayerStats, type TeamStats } from '../stats'
 import { Screen, pct, playerLabel } from '../ui'
+import Report from './Report'
 
 type Col = { key: string; get: (p: PlayerStats) => number | null; fmt?: (v: number | null) => string }
 
@@ -62,7 +63,7 @@ export default function Stats({ query }: { query: URLSearchParams }) {
   const players = useLiveQuery(() => db.players.toArray(), [])
   const [selT, setSelT] = useState<string[] | null>(query.get('t')?.split(',') ?? null)
   const [selM, setSelM] = useState<string[] | null>(query.get('m')?.split(',') ?? null)
-  const [tab, setTab] = useState<'players' | 'team'>('players')
+  const [tab, setTab] = useState<'report' | 'players' | 'team'>('report')
   const [sort, setSort] = useState('pointsPlayed')
 
   const activeT = selT ?? tournaments?.map((x) => x.id) ?? []
@@ -84,6 +85,11 @@ export default function Stats({ query }: { query: URLSearchParams }) {
   const stats = useMemo(
     () => (data ? computeStats(data.map((d) => ({ matchId: d.match.id, label: label(d.match), events: d.events }))) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, multiT, tName],
+  )
+
+  const reportGames = useMemo(
+    () => data?.map((d) => ({ id: d.match.id, label: `${d.match.opponent}${multiT ? ` (${tName.get(d.match.tournamentId)})` : ''}`, events: d.events })),
     [data, multiT, tName],
   )
 
@@ -176,6 +182,9 @@ export default function Stats({ query }: { query: URLSearchParams }) {
       </div>
 
       <div className="seg">
+        <button className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>
+          {t('stats.report')}
+        </button>
         <button className={tab === 'players' ? 'on' : ''} onClick={() => setTab('players')}>
           {t('stats.players')}
         </button>
@@ -183,6 +192,10 @@ export default function Stats({ query }: { query: URLSearchParams }) {
           {t('stats.team')}
         </button>
       </div>
+
+      {data && tab === 'report' && (
+        <Report games={reportGames ?? []} nameOf={(id) => byId.get(id)?.name ?? '?'} />
+      )}
 
       {stats && tab === 'players' && (
         <div className="table-wrap">
@@ -238,7 +251,7 @@ export default function Stats({ query }: { query: URLSearchParams }) {
         </div>
       )}
 
-      <p className="muted small">{t('stats.legend')}</p>
+      {tab !== 'report' && <p className="muted small">{t('stats.legend')}</p>}
 
       <h2>{t('stats.export')}</h2>
       <div className="row wrap">
