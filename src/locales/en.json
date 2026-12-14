@@ -214,10 +214,10 @@
     "won": "won",
     "lost": "lost",
     "unfinished": "not finished",
-    "pointTip": "Point {{n}} · {{side}} · {{result}} · {{us}}–{{them}}",
-    "timelineLegend": "O: we started on offense (they pulled). D: we started on defense (we pulled). Filled: point won. Outlined: point lost.",
+    "pointTip": "Point {{n}} · {{side}} · {{result}} · {{us}}–{{them}} · {{count}} passes",
+    "timelineLegend": "O: we started on offense (they pulled). D: we started on defense (we pulled). Filled: point won. Outlined: point lost. Tap a point to see its passes.",
     "perGame": "Per game",
-    "perGameNote": "Scored on first possession: D points where the opponent scored before we ever had the disc. Punished turnovers: our turnovers immediately followed by an opponent goal. Defended: our throws blocked by the opponent. Opponent unforced errors: opponent throwaways and drops (not our Ds).",
+    "perGameNote": "Scored on first possession: D points where the opponent scored before we ever had the disc. Punished turnovers: our turnovers immediately followed by an opponent goal. Defended: our throws blocked by the opponent. Opponent unforced errors: opponent throwaways and drops (not our Ds). Our passes / point: all our passes (any result) divided by the points of the game. The opponent's passes are not recorded, so there is no figure for them.",
     "selectorLabel": "Games used for the sections below (player chart, player table, pairs, connections). The sections above always use all games.",
     "selectOne": "Select at least one game.",
     "selectedGames": "Selected games",
@@ -243,6 +243,7 @@
       "Punished turnover: one of our turnovers immediately followed by an opponent goal.",
       "Player +/-: points won minus points lost while the player is on the line.",
       "Expected +/-: 2 × (O points × team hold rate + D points × team break rate) − points played, with the team rates of the selected games. Difference: actual +/- minus expected +/-.",
+      "Hockey assist: the pass to the player who threw the assist, in the same possession.",
       "Opponent possessions are one row each in the data, so their number of passes is unknown."
     ],
     "col": {
@@ -276,7 +277,16 @@
       "points": "Points",
       "connection": "Thrower → receiver",
       "passes": "Completed passes",
-      "connGoals": "of which goals"
+      "connGoals": "of which goals",
+      "passesPerPoint": "Our passes / point",
+      "hockeyAssists": "Hockey assists"
+    },
+    "detail": {
+      "title": "Point {{n}} · {{side}} · {{result}} · {{us}}–{{them}}",
+      "pullUs": "{{name}} pulls",
+      "pullThem": "They pull",
+      "goal": "GOAL",
+      "passes": "Our passes: {{count}} · Our possessions: {{possessions}}"
     }
   }
 }

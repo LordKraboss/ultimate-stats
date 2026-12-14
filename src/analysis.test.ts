@@ -46,6 +46,7 @@ describe('analyzeGame', () => {
     ])
     expect(g.points.map((p) => `${p.scoreUs}-${p.scoreThem}`)).toEqual(['1-0', '1-1', '1-2', '2-2'])
     expect(g.points[1].brick).toBe(true)
+    expect(g.points.map((p) => [p.passes, p.possessions])).toEqual([[2, 1], [0, 0], [1, 1], [3, 3]])
   })
   it('counts team numbers', () => {
     expect([g.holds, g.oPoints, g.breaks, g.dPoints]).toEqual([1, 2, 1, 2])
@@ -66,6 +67,8 @@ describe('selectionReport', () => {
     expect([p('a').pointsPlayed, p('a').plusMinus]).toEqual([4, 0])
     expect([p('a').throws, p('a').completions, p('a').throwTurnovers, p('a').goals]).toEqual([3, 1, 1, 1])
     expect([p('b').drops, p('b').assists, p('b').throwTurnovers]).toEqual([1, 1, 1])
+    expect(p('a').hockeyAssists).toBe(1)
+    expect(p('g').hockeyAssists).toBe(0)
     expect([p('f').ds, p('f').pulls, p('f').bricks]).toEqual([1, 2, 1])
   })
   it('computes expected +/- from the selection hold and break rates', () => {

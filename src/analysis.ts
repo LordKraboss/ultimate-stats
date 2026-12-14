@@ -25,6 +25,12 @@ export interface PointInfo {
   scoreUs: number
   scoreThem: number
   players: string[]
+  /** Our passes in the point (all results). */
+  passes: number
+  /** Our possessions in the point (pickups). */
+  possessions: number
+  /** The point's events, for the detail view. */
+  events: MatchEvent[]
 }
 
 export interface GameSummary {
@@ -133,6 +139,9 @@ export function analyzeGame(g: GameInput): GameSummary {
       scoreUs: out.scoreUs,
       scoreThem: out.scoreThem,
       players: pt.players,
+      passes: evs.filter((e) => e.t === 'pass').length,
+      possessions: evs.filter((e) => e.t === 'pickup').length,
+      events: evs,
     })
   }
   return out
@@ -160,6 +169,7 @@ export interface PlayerReport {
   breaks: number
   goals: number
   assists: number
+  hockeyAssists: number
   throws: number
   completions: number
   throwTurnovers: number
@@ -183,6 +193,7 @@ const emptyPlayer = (playerId: string): PlayerReport => ({
   breaks: 0,
   goals: 0,
   assists: 0,
+  hockeyAssists: 0,
   throws: 0,
   completions: 0,
   throwTurnovers: 0,
@@ -277,7 +288,10 @@ export function selectionReport(inputs: GameInput[], games: GameSummary[]) {
   }
 
   for (const g of inputs) {
+    // Throwers of the completed passes in the current possession, for hockey assists.
+    let chain: string[] = []
     for (const e of g.events) {
+      if (e.t === 'pickup' || e.t === 'opp' || e.t === 'pull') chain = []
       if (e.t === 'pull' && e.by === 'us') {
         const p = P(e.puller)
         if (p) {
@@ -300,11 +314,17 @@ export function selectionReport(inputs: GameInput[], games: GameSummary[]) {
             thrower.assists++
             const r = P(e.receiver)
             if (r) r.goals++
-          }
-        } else if (e.result === 'drop') {
-          const r = P(e.receiver)
-          if (r) r.drops++
-        } else thrower.throwTurnovers++
+            const h = P(chain.at(-1))
+            if (h) h.hockeyAssists++
+            chain = []
+          } else chain.push(e.thrower)
+        } else {
+          chain = []
+          if (e.result === 'drop') {
+            const r = P(e.receiver)
+            if (r) r.drops++
+          } else thrower.throwTurnovers++
+        }
       } else if (e.t === 'opp' && (e.result === 'd' || e.result === 'callahan')) {
         const p = P(e.player)
         if (p) {
